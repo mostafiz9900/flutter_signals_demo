@@ -1,0 +1,130 @@
+Act as an Expert Senior Flutter Developer and Mobile Solutions Architect. I want to build a highly scalable, enterprise-grade, offline-first Flutter boilerplate template suitable for any production application. 
+
+The core architecture must strictly follow Feature-First Clean Architecture (Data, Domain, Presentation layers separated per feature).
+
+Key Technical Stack:
+- State Management: signals_flutter (Modern, reactive signals pattern)
+- Functional Programming & Error Handling: fpdart (TaskEither for robust error/success handling)
+- Dependency Injection: get_it & injectable (Compile-time dependency tracking)
+- Routing: go_router (Declarative, deep-link ready navigation)
+- Local Storage: hive_flutter (Fast NoSQL) & flutter_secure_storage (Encrypted tokens)
+- Networking: dio (With Interceptors for token refresh, logging, and retry mechanisms)
+- Modeling & Immutability: freezed & json_serializable
+- UI/UX & Quality: flutter_screenutil, cached_network_image, very_good_analysis
+
+---
+
+### 1. pubspec.yaml Dependencies
+Provide the exact pubspec.yaml configuration:
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  signals_flutter: ^5.0.0
+  fpdart: ^1.1.0
+  go_router: ^14.0.0
+  get_it: ^8.0.0
+  injectable: ^3.0.0
+  dio: ^5.7.0
+  hive_flutter: ^1.1.0
+  flutter_secure_storage: ^9.2.2
+  flutter_screenutil: ^5.9.3
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  package_info_plus: ^8.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^6.0.0
+  build_runner: ^2.4.9
+  freezed: ^2.4.8
+  json_serializable: ^6.8.0
+  injectable_generator: ^3.0.0
+
+---
+
+### 2. Project Directory Structure
+Create a feature-first layered architecture. Show the folder structure representing:
+- lib/core/ (di, network, errors, theme, utils, presentation)
+- lib/features/auth/ (data, domain, presentation layers)
+
+---
+
+### 3. Core Dart & Flutter Modern Keyword Reinforcement
+
+To achieve maximum type safety, performance, and enforce strict clean architecture boundaries, you MUST utilize modern Dart 3+ syntax and keywords. Follow these exact rules when writing the boilerplate classes:
+
+1. Use `abstract interface class` for all Repository and DataSource declarations in the Domain and Data contracts to prevent unintended instantiations while forcing complete implementation.
+2. Use `sealed class` for defining the core `Failure` types and UI States to enable compiler-enforced exhaustive switch statements during Pattern Matching.
+3. Use `base class` or `final class` in the Data layer to lock implementation hierarchies where subclassing outside the layer should be prohibited.
+4. Extensively use `mixin` for reusable cross-cutting concerns (e.g., lifecycle management for signals disposal, auto-retrying operations).
+5. Use `extension` methods on `BuildContext` and `String` to remove boilerplate UI formatting and access system properties cleanly.
+6. Use `generic` types (`<T>`) combined with `typedef` to declare clear, reusable function signatures (e.g., custom network runner responses, map transformations).
+7. Ensure strict use of `const`, `late`, `required`, `async`, `await`, `Future`, and `Stream` where native performance gains and type safety are critical.
+8. Utilize Dart `record` types `(TypeA, TypeB)` for lightweight tuple returns where creating a full `@freezed` class is unnecessary boilerplate.
+
+---
+
+### 4. Custom Reusable Functions & Boilerplate Reducers (Mandatory Utility Layer)
+
+Implement the following utility layers before writing features using the strict rules defined in Section 3:
+
+A. Freezed + JSON Custom Conversions (lib/core/utils/json_parsers.dart):
+Write reusable top-level generic methods for `@JsonKey(fromJson: ...)` to handle flaky backend data types dynamically:
+- `dynamicToDouble`: Safely parses dynamic, String, or int data into standard double without throwing FormatException.
+- `dynamicToInt`: Safely parses dynamic values to integer.
+- `stringToDateTime`: Safely parses API date strings into DateTime or returns a safe fallback.
+
+B. Generic Network Try-Catch Wrapper (lib/core/network/network_executor.dart):
+Create a reusable global helper function or mixin that encapsulates `TaskEither.tryCatch`. This function should safely execute ANY asynchronous API call, catch `DioException`, `TypeError`, or unexpected run-time bugs, and automatically format them into our custom `Failure` objects before returning.
+
+C. FPDart + Signals Reusable Handler (lib/core/utils/signal_extensions.dart):
+Create an extension or a reusable utility function that automatically binds an fpdart `Either<Failure, T>` or `TaskEither<Failure, T>` result directly to a Signals state structure. It should map Left to an error state and Right to a success state implicitly using pattern matching.
+
+D. ScreenUtil & BuildContext Extensions (lib/core/utils/context_extensions.dart):
+Create a clean global extension on `BuildContext` to access media query properties, theme data, and responsive sizes rapidly:
+- `context.showSnackBar(String message, {bool isError})` (Custom reusable notification UI)
+- `context.theme`, `context.colorScheme`, `context.textTheme`
+- Reusable padding/spacing properties using ScreenUtil values (e.g., `context.lowPadding`, `context.highPadding`).
+
+E. Reactive Signal Watch Wrapper Widget (lib/core/presentation/components/reactive_view.dart):
+Create a base generic abstract class or a helper widget wrapping `Watch()` from `signals_flutter`. It should dynamically listen to any provided signals and expose a clean, optimized interface for rendering loading, error, and data states uniformly across the entire app.
+
+---
+
+### 5. Core File Implementations
+
+Please generate the following base classes with best practices:
+
+A. Core Failure Setup (lib/core/errors/failure.dart):
+Implement a `sealed class Failure` using modern Dart patterns with sub-classes like `ServerFailure`, `NetworkFailure`, and `CacheFailure`.
+
+B. Network Client Configuration (lib/core/network/dio_client.dart):
+A thread-safe `Dio` HTTP client annotated for `@singleton` using `injectable`. Include placeholder logic for an Auth Interceptor (adding Bearer token from flutter_secure_storage).
+
+C. Dependency Injection Bootstrapper (lib/core/di/injection.dart):
+Standard setup using `get_it` and `@injectableInit`.
+
+---
+
+### 6. Clean Architecture with Signals Pattern Example (Dummy Feature)
+
+Provide a real-world implementation example for a dummy "Login" feature mapping out:
+1. Data Layer: Remote DataSource contract (`abstract interface class`) returning Raw Maps/Models, its implementation (`final class`), & Model (`@freezed` with `fromJson` and our custom JSON parsers).
+2. Domain Layer: Repository Interface & `LoginUseCase` returning a `TaskEither<Failure, UserEntity>`.
+3. Presentation Layer using Signals: A `LoginSignal` controller (or state holder) that uses `signals_flutter` and our custom `signal_extensions` to manage `isLoading`, `error`, and `user` state. Show how it executes the UseCase cleanly with zero boilerplate.
+4. UI Layer: A stateless widget showing how our custom `ReactiveView` or `Watch` listens to the Signal using modern pattern matching switch expressions without full widget rebuilds.
+
+---
+
+### 7. Strict Production & Quality Constraints (Architectural Guardrails)
+
+To guarantee Scalability, Maintainability, Team Collaboration, Testability, Performance, Feature Isolation, and Long-term Evolution, the generated template must strictly enforce the following rules:
+
+1. Feature Isolation & Scalability: Every feature in the `lib/features/` directory must be a self-contained module. Features must NEVER import components directly from other features. Any shared business logic, entities, or DTOs must live inside `lib/core/` or a dedicated `shared/` core module.
+2. Team Collaboration & Layer Boundaries: Enforce strict architectural boundaries. The Presentation layer (Signals/UI) can only talk to the Domain layer (UseCases). The Domain layer must be pure Dart, framework-agnostic, and must never import Flutter material, Dio, Hive, or Signals. It must only interact with repositories via abstract interfaces to support seamless code modification across multiple developer teams.
+3. High Testability (Mock-Ready Architecture): All classes (DataSources, Repositories, UseCases, Signals) must rely strictly on Constructor Injection via `get_it`. No global singletons or static instances should be hardcoded inside functions. This is mandatory to allow 100% test coverage using Mocktail/Mockito.
+4. Performance & Isolate Optimization: In the Network Layer, if an API response body contains a large payload (e.g., List with over 100 items), the JSON decoding and mapping to Freezed models must automatically use Flutter’s `compute()` function to offload processing to a background Isolate, keeping the UI thread at a locked 60/120 FPS.
+5. Long-term Evolution & State Cleanliness: For `signals_flutter`, all created signals inside controllers must be properly disposed of using a reusable mixin or abstract base controller class when the respective UI page is unmounted from the GoRouter widget tree to prevent memory leaks in production.
